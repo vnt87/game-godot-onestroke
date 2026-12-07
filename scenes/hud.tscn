@@ -1,0 +1,272 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://themes/game_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/round_button.tscn" id="3_round"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pill_button.tscn" id="4_pill"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_gear.png" id="5_gear"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_pause.png" id="6_pause"]
+[ext_resource type="Texture2D" path="res://assets/art/banner.png" id="7_banner"]
+[ext_resource type="Texture2D" path="res://assets/art/star_bar.png" id="8_bar"]
+[ext_resource type="Texture2D" path="res://assets/art/star_off.png" id="9_star"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_purple.png" id="10_purple"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_yellow.png" id="11_yellow"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_blue.png" id="12_blue"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_undo.png" id="13_undo"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_bulb.png" id="14_bulb"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_restart.png" id="15_restart"]
+[ext_resource type="PackedScene" path="res://scenes/ui/win_popup.tscn" id="16_win"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_popup.tscn" id="17_pause"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_badge"]
+bg_color = Color(0.9, 0.15, 0.2, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+
+[node name="Hud" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Settings" parent="Root" instance=ExtResource("3_round")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 36.0
+offset_top = 50.0
+offset_right = 166.0
+offset_bottom = 180.0
+icon = ExtResource("5_gear")
+
+[node name="Pause" parent="Root" instance=ExtResource("3_round")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -166.0
+offset_top = 50.0
+offset_right = -36.0
+offset_bottom = 180.0
+grow_horizontal = 0
+icon = ExtResource("6_pause")
+
+[node name="Top" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 30.0
+offset_right = 260.0
+offset_bottom = 330.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = -14
+
+[node name="Banner" type="TextureRect" parent="Root/Top"]
+custom_minimum_size = Vector2(520, 180)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_banner")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LevelLabel" type="Label" parent="Root/Top/Banner"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.42, 0.26, 0.16, 1)
+theme_override_colors/font_outline_color = Color(1, 0.97, 0.88, 1)
+theme_override_font_sizes/font_size = 68
+text = "Level 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StarBar" type="TextureRect" parent="Root/Top"]
+custom_minimum_size = Vector2(390, 136)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("8_bar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stars" type="HBoxContainer" parent="Root/Top/StarBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Star1" type="TextureRect" parent="Root/Top/StarBar/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="Root/Top/StarBar/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="Root/Top/StarBar/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bottom" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -245.0
+offset_right = 520.0
+offset_bottom = -75.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Undo" parent="Root/Bottom" instance=ExtResource("4_pill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("10_purple")
+text = "Undo"
+icon = ExtResource("13_undo")
+outline_color = Color(0.35, 0.2, 0.55, 0.95)
+
+[node name="Hint" parent="Root/Bottom" instance=ExtResource("4_pill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("11_yellow")
+text = "Hint"
+icon = ExtResource("14_bulb")
+outline_color = Color(0.6, 0.35, 0.05, 0.95)
+
+[node name="HintBadge" type="Panel" parent="Root/Bottom/Hint"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 262.0
+offset_top = -24.0
+offset_right = 334.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_badge")
+
+[node name="HintCount" type="Label" parent="Root/Bottom/Hint/HintBadge"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0.55, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 46
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Restart" parent="Root/Bottom" instance=ExtResource("4_pill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("12_blue")
+text = "Restart"
+icon = ExtResource("15_restart")
+outline_color = Color(0.1, 0.3, 0.6, 0.95)
+
+[node name="Toast" type="Label" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = 420.0
+offset_right = 450.0
+offset_bottom = 490.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0.42, 0.26, 0.16, 1)
+theme_override_constants/outline_size = 16
+horizontal_alignment = 1
+
+[node name="LevelTitle" type="Label" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 880.0
+offset_right = 500.0
+offset_bottom = 1000.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(1, 0.45, 0.72, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 90
+text = "Diamond"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WinPopup" parent="Root" instance=ExtResource("16_win")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="PausePopup" parent="Root" instance=ExtResource("17_pause")]
+unique_name_in_owner = true
+layout_mode = 1

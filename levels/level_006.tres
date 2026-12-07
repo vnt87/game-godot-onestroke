@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_lvl"]
+
+[resource]
+script = ExtResource("1_lvl")
+level_number = 6
+title = "Cat's Paw"
+nodes = PackedVector2Array(540, 700, 300, 830, 780, 836, 150, 1040, 540, 1046, 930, 1046, 200, 1350, 540, 1360, 880, 1354)
+edges = Array[Vector2i]([Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 4), Vector2i(1, 3), Vector2i(2, 5), Vector2i(3, 4), Vector2i(4, 5), Vector2i(3, 6), Vector2i(6, 7), Vector2i(7, 8), Vector2i(5, 8), Vector2i(4, 7), Vector2i(3, 7), Vector2i(5, 7)])
+bends = Array[PackedVector2Array]([PackedVector2Array(430, 830), PackedVector2Array(660, 836), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])

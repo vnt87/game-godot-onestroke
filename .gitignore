@@ -1,0 +1,19 @@
+# Godot 4 cache and imported data (rebuilt on open/--import)
+.godot/
+/android/
+
+# Build output
+/build/
+*.apk
+*.aab
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,153 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/win_popup.gd" id="1_win"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pill_button.tscn" id="2_pill"]
+[ext_resource type="Texture2D" path="res://assets/art/star_off.png" id="3_star"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_blue.png" id="4_blue"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_restart.png" id="5_restart"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_purple.png" id="6_purple"]
+[ext_resource type="Texture2D" path="res://assets/art/icon_play.png" id="7_play"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/sparkle.png" id="8_spark"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+content_margin_left = 40.0
+content_margin_top = 40.0
+content_margin_right = 40.0
+content_margin_bottom = 40.0
+bg_color = Color(1, 0.96, 0.86, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_color = Color(0.42, 0.26, 0.16, 1)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 8
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="Gradient" id="Gradient_burst"]
+colors = PackedColorArray(1, 1, 0.8, 1, 1, 0.8, 0.3, 0)
+
+[node name="WinPopup" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.05, 0.1, 0.55)
+script = ExtResource("1_win")
+
+[node name="Card" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(800, 700)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -420.0
+offset_right = 400.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Content" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Title" type="Label" parent="Card/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.72, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 96
+text = "Purr-fect!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.26, 0.16, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 46
+text = "Diamond"
+horizontal_alignment = 1
+
+[node name="Stars" type="HBoxContainer" parent="Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Star1" type="TextureRect" parent="Card/Content/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+texture = ExtResource("3_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="Card/Content/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+texture = ExtResource("3_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="Card/Content/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+texture = ExtResource("3_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Replay" parent="Card/Content/Buttons" instance=ExtResource("2_pill")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(290, 140)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("6_purple")
+text = "Replay"
+icon = ExtResource("5_restart")
+outline_color = Color(0.35, 0.2, 0.55, 0.95)
+
+[node name="Next" parent="Card/Content/Buttons" instance=ExtResource("2_pill")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 160)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("4_blue")
+text = "Next"
+icon = ExtResource("7_play")
+outline_color = Color(0.1, 0.3, 0.6, 0.95)
+
+[node name="StarBurst" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+emitting = false
+amount = 24
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.95
+texture = ExtResource("8_spark")
+spread = 180.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 200.0
+initial_velocity_max = 420.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+scale_amount_min = 0.3
+scale_amount_max = 0.8
+color_ramp = SubResource("Gradient_burst")

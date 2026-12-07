@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/node.png" id="1_stone"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ring.png" id="2_ring"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.45, 0.82, 0.95, 1, 0.5, 0.85, 0.85, 1, 0.45, 0.82, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="FlowerNode" type="Node2D"]
+
+[node name="Glow" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(3.3, 3.3)
+texture = SubResource("GradientTexture2D_glow")
+
+[node name="Ring" type="Sprite2D" parent="."]
+visible = false
+self_modulate = Color(1, 0.55, 0.85, 1)
+texture = ExtResource("2_ring")
+
+[node name="Stone" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_stone")

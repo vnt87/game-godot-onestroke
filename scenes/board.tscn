@@ -1,0 +1,82 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/board.gd" id="1_board"]
+[ext_resource type="Shader" path="res://shaders/glow_line.gdshader" id="2_glow"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/sparkle.png" id="3_spark"]
+
+[sub_resource type="Gradient" id="Gradient_white"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_uv"]
+gradient = SubResource("Gradient_white")
+width = 4
+height = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_path"]
+shader = ExtResource("2_glow")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_band"]
+shader = ExtResource("2_glow")
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+colors = PackedColorArray(1, 1, 0.85, 1, 1, 0.55, 0.85, 0)
+
+[node name="Board" type="Node2D"]
+script = ExtResource("1_board")
+
+[node name="Edges" type="Node2D" parent="."]
+
+[node name="PathLine" type="Line2D" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_path")
+width = 58.0
+texture = SubResource("GradientTexture2D_uv")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="BandLine" type="Line2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.7)
+material = SubResource("ShaderMaterial_band")
+width = 58.0
+texture = SubResource("GradientTexture2D_uv")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Nodes" type="Node2D" parent="."]
+
+[node name="Sparkles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 14
+texture = ExtResource("3_spark")
+lifetime = 0.6
+spread = 180.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 60.0
+initial_velocity_max = 90.0
+angle_max = 90.0
+scale_amount_min = 0.25
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_spark")
+
+[node name="Burst" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 20
+texture = ExtResource("3_spark")
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+spread = 180.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 60.0
+initial_velocity_max = 180.0
+angle_max = 90.0
+scale_amount_min = 0.25
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_spark")

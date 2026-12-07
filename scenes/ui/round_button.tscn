@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/round_button.gd" id="1_round"]
+[ext_resource type="Texture2D" path="res://assets/art/btn_round.png" id="2_tex"]
+
+[node name="RoundButton" type="TextureButton"]
+custom_minimum_size = Vector2(130, 130)
+offset_right = 130.0
+offset_bottom = 130.0
+process_mode = 3
+texture_normal = ExtResource("2_tex")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("1_round")
+
+[node name="Icon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = -30.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

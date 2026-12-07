@@ -65,6 +65,18 @@ jobs:
       - name: Import assets
         run: godot --headless --path . --import || true
 
+      - name: Set Android version code and name
+        # Android only installs an update when versionCode goes up, so use the
+        # ever-increasing run number. versionName comes from the release tag.
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          VERSION_NAME: ${{ github.event.release.tag_name || 'dev' }}
+        run: |
+          set -euo pipefail
+          sed -i "s|^version/code=.*|version/code=${RUN_NUMBER}|" export_presets.cfg
+          sed -i "s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" export_presets.cfg
+          grep -E "^version/" export_presets.cfg
+
       - name: Export APK
         run: |
           set -euo pipefail

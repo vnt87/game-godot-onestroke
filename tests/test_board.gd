@@ -37,7 +37,8 @@ func drag(pos: Vector2) -> void:
 func idle() -> void:
 	await process_frame   # let signals/_ready from the last action run first
 	var t0 := Time.get_ticks_msec()
-	while (main._busy or not board.input_enabled and not board.is_complete()) and Time.get_ticks_msec() - t0 < 8000:
+	# Long levels take 16-21 cat hops (0.44 s each) before the win popup, so allow 20 s.
+	while (main._busy or not board.input_enabled and not board.is_complete()) and Time.get_ticks_msec() - t0 < 20000:
 		await process_frame
 	await process_frame
 

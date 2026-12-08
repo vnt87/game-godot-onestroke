@@ -14,9 +14,12 @@ const CAT_SHEET := preload("res://assets/art/cat_path_sheet.png")
 const CAT_UP_SHEET := preload("res://assets/art/cat_path_up_sheet.png")
 const CAT_JUMP_DURATION := 0.44
 const CAT_JUMP_FRAMES := 16
+const CAT_HOP_HEIGHT := 150.0   # arc height of the cat's hop between nodes and home
 const FLOWER_NODE := preload("res://scenes/flower_node.tscn")
 
 @export var level: LevelData
+## Where the cat rests (its feet) before the first node is tapped.
+@export var cat_home := Vector2(255, 560)
 
 var path_nodes := PackedInt32Array()   # nodes visited, in order
 var path_edges := PackedInt32Array()   # edge indices used, in order
@@ -50,7 +53,7 @@ func _ready() -> void:
 	_path_cat.hframes = 4
 	_path_cat.vframes = 4
 	_set_cat_pose(Vector2.ZERO, 0)
-	_path_cat.visible = false
+	_path_cat.position = cat_home
 	add_child(_path_cat)
 	if level:
 		build()
@@ -67,7 +70,6 @@ func _process(delta: float) -> void:
 		_cat_jump_time -= CAT_JUMP_DURATION
 		if _cat_queue.is_empty():
 			_set_cat_pose(landed_path[-1] - landed_path[0], 0)
-			_path_cat.visible = not path_nodes.is_empty()
 	if _cat_queue.is_empty():
 		_cat_jump_time = 0.0
 		return
@@ -99,15 +101,45 @@ func wait_for_cat() -> void:
 		await get_tree().process_frame
 
 
+## Squash for a small reaction; skipped while the cat is mid-hop.
+func react() -> void:
+	if _path_cat == null or not _cat_queue.is_empty():
+		return
+	var base := _path_cat.scale
+	var tw := create_tween()
+	tw.tween_property(_path_cat, "scale", Vector2(base.x * 1.06, base.y * 0.94), 0.07)
+	tw.tween_property(_path_cat, "scale", base, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Excited bounces, for a win. Call after the cat has landed.
+func cheer() -> void:
+	if _path_cat == null or not _cat_queue.is_empty():
+		return
+	var base := _path_cat.position
+	var tw := create_tween()
+	for i in 3:
+		tw.tween_property(_path_cat, "position:y", base.y - 60.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_path_cat, "position:y", base.y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## Points of a quadratic arc from `from` to `to`, rising above both ends.
+static func _hop_arc(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var ctrl := (from + to) * 0.5 + Vector2(0, -CAT_HOP_HEIGHT)
+	var pts := PackedVector2Array()
+	for i in 13:
+		var t := float(i) / 12.0
+		pts.append(from.lerp(ctrl, t).lerp(ctrl.lerp(to, t), t))
+	return pts
+
+
+## Drops any hop in flight and puts the cat back on its resting spot.
 func _sync_cat() -> void:
 	_cat_queue.clear()
 	_cat_jump_time = 0.0
 	if _path_cat == null:
 		return
-	_path_cat.visible = not path_nodes.is_empty()
 	_set_cat_pose(Vector2.ZERO, 0)
-	if _path_cat.visible:
-		_path_cat.position = level.nodes[end_node()]
+	_path_cat.position = cat_home
 
 
 ## (Re)creates the level-specific edges and flower nodes from `level`.
@@ -169,15 +201,21 @@ func reset_path() -> void:
 func restart() -> void:
 	if not path_edges.is_empty():
 		restarts += 1
+	var had_path := not path_nodes.is_empty()
+	var cat_from := level.nodes[end_node()] if had_path else cat_home
 	reset_path()
+	if had_path:
+		# The cat hops from the last node back to its resting spot.
+		_path_cat.position = cat_from
+		_cat_queue.append(_hop_arc(cat_from, cat_home))
 
 
 func undo() -> bool:
 	if not input_enabled or path_nodes.is_empty():
 		return false
 	if path_edges.is_empty():
+		_cat_queue.append(_hop_arc(level.nodes[path_nodes[0]], cat_home))
 		path_nodes = PackedInt32Array()
-		_sync_cat()
 	else:
 		var removed_edge := path_edges[-1]
 		# The queued route ends at the current node, even while the cat is in flight.
@@ -186,6 +224,8 @@ func undo() -> bool:
 		path_edges.remove_at(path_edges.size() - 1)
 		path_nodes.remove_at(path_nodes.size() - 1)
 		if path_edges.is_empty():
+			# Back at the first node: the cat hops home from there.
+			_cat_queue.append(_hop_arc(level.nodes[path_nodes[0]], cat_home))
 			path_nodes = PackedInt32Array()
 		if _grow_tween:
 			_grow_tween.kill()
@@ -248,9 +288,12 @@ func _next_solution_edge() -> Dictionary:
 	return {"start": end_node(), "edge": path[0]}
 
 
+## The cat hops from where it rests onto the first node, rather than appearing there.
 func _start_at(node: int) -> void:
 	path_nodes = PackedInt32Array([node])
-	_sync_cat()
+	_cat_queue.clear()
+	_cat_jump_time = 0.0
+	_cat_queue.append(_hop_arc(_path_cat.position, level.nodes[node]))
 	_pop_node(node)
 	_refresh()
 

@@ -6,7 +6,6 @@ const MAX_HINTS := 3
 
 @onready var world: Node2D = $World
 @onready var board: Board = $World/Board
-@onready var cat: Mascot = $World/Cat
 @onready var bird: Mascot = $World/Bird
 @onready var confetti: CPUParticles2D = $World/Confetti
 @onready var hud: Hud = $Hud
@@ -92,7 +91,7 @@ func _on_hint() -> void:
 		hud.set_hints(hints_left)
 		hud.set_stars(_stars())
 		Audio.play_sfx("hint")
-		cat.react()
+		board.react()
 
 
 func _on_restart() -> void:
@@ -107,20 +106,20 @@ func _on_restart() -> void:
 func _on_node_visited(_n: int, _p: Vector2) -> void:
 	var progress_ratio := float(board.path_edges.size()) / maxf(1.0, float(board.level.edges.size()))
 	Audio.play_sfx("tick", lerpf(0.9, 1.5, progress_ratio))
-	cat.react()
+	board.react()
 
 
 func _on_completed() -> void:
 	_busy = true
 	var stars := _stars()
 	progress.record_win(level_index, stars)
-	cat.cheer()
 	bird.cheer()
 	confetti.restart()
 	Audio.play_sfx("win")
 	await board.wait_for_cat()
 	if not is_inside_tree():
 		return
+	board.cheer()
 	await board.play_win()
 	if not is_inside_tree():
 		return

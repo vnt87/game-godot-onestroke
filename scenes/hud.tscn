@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/icon_restart.png" id="15_restart"]
 [ext_resource type="PackedScene" path="res://scenes/ui/win_popup.tscn" id="16_win"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_popup.tscn" id="17_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_popup.tscn" id="18_settings"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_badge"]
 bg_color = Color(0.9, 0.15, 0.2, 1)
@@ -268,5 +269,9 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="PausePopup" parent="Root" instance=ExtResource("17_pause")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SettingsPopup" parent="Root" instance=ExtResource("18_settings")]
 unique_name_in_owner = true
 layout_mode = 1

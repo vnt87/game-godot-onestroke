@@ -67,7 +67,9 @@ func _fly_in(s: TextureRect) -> void:
 	tw.chain().tween_property(s, "offset_transform_scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_callback(func() -> void:
 		star_burst.global_position = s.get_global_rect().get_center()
-		star_burst.restart())
+		star_burst.restart()
+		# Each star chimes a little higher than the one before.
+		Audio.play_sfx("star", 1.0 + 0.15 * stars.find(s)))
 
 
 func _start_pulse() -> void:

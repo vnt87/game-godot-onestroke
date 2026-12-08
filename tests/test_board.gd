@@ -7,7 +7,9 @@ const TEST_SAVE := "user://test_progress.cfg"
 var failures := 0
 var main: Node
 var board: Board
-var hud: Hud
+# Untyped on purpose: a `Hud` type would make the -s script compile hud.gd before the
+# Audio autoload exists, and hud.gd calls Audio.
+var hud
 
 
 func check(cond: bool, msg: String) -> void:

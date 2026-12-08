@@ -22,16 +22,21 @@ func _ready() -> void:
 	_layout()
 
 	board.path_changed.connect(func(_u: int, _t: int) -> void: hud.set_stars(_stars()))
-	board.node_visited.connect(func(_n: int, _p: Vector2) -> void: cat.react())
-	board.invalid_move.connect(func(_p: Vector2) -> void: hud.toast("No path there!"))
+	board.node_visited.connect(_on_node_visited)
+	board.invalid_move.connect(func(_p: Vector2) -> void:
+		Audio.play_sfx("invalid")
+		hud.toast("No path there!"))
 	board.completed.connect(_on_completed)
-	hud.undo_pressed.connect(func() -> void: board.undo())
+	hud.undo_pressed.connect(func() -> void:
+		if board.undo():
+			Audio.play_sfx("undo"))
 	hud.restart_pressed.connect(_on_restart)
 	hud.hint_pressed.connect(_on_hint)
 	hud.replay_pressed.connect(func() -> void: _go_to(level_index))
 	hud.next_pressed.connect(_on_next)
 
 	progress = Progress.load_or_new()
+	Audio.play_ambience()
 	_load_level(progress.current, false)
 
 
@@ -61,6 +66,8 @@ func _load_level(index: int, animate_out: bool) -> void:
 	board.build()
 	hud.set_hints(hints_left)
 	hud.announce_level(board.level.level_number, board.level.title)
+	Audio.play_sfx("level_start")
+	Audio.play_music("gameplay")
 	await board.play_intro()
 	_busy = false
 
@@ -84,6 +91,7 @@ func _on_hint() -> void:
 		hints_left -= 1
 		hud.set_hints(hints_left)
 		hud.set_stars(_stars())
+		Audio.play_sfx("hint")
 		cat.react()
 
 
@@ -92,6 +100,14 @@ func _on_restart() -> void:
 		return
 	board.restart()
 	hud.set_stars(_stars())
+	Audio.play_sfx("restart")
+
+
+## Each vertex the stroke reaches gives a tick that climbs in pitch as the path fills in.
+func _on_node_visited(_n: int, _p: Vector2) -> void:
+	var progress_ratio := float(board.path_edges.size()) / maxf(1.0, float(board.level.edges.size()))
+	Audio.play_sfx("tick", lerpf(0.9, 1.5, progress_ratio))
+	cat.react()
 
 
 func _on_completed() -> void:
@@ -101,8 +117,13 @@ func _on_completed() -> void:
 	cat.cheer()
 	bird.cheer()
 	confetti.restart()
+	Audio.play_sfx("win")
+	await board.wait_for_cat()
+	if not is_inside_tree():
+		return
 	await board.play_win()
 	if not is_inside_tree():
 		return
 	hud.show_win(stars, board.level.title, level_index == Levels.ALL.size() - 1)
+	Audio.play_music("win")
 	_busy = false

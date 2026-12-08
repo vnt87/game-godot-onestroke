@@ -10,6 +10,10 @@ signal completed
 const HIT_RADIUS := 80.0       # touch tolerance around a node
 const STONE_WIDTH := 34.0
 const OUTLINE_WIDTH := 46.0
+const CAT_SHEET := preload("res://assets/art/cat_path_sheet.png")
+const CAT_UP_SHEET := preload("res://assets/art/cat_path_up_sheet.png")
+const CAT_JUMP_DURATION := 0.44
+const CAT_JUMP_FRAMES := 16
 const FLOWER_NODE := preload("res://scenes/flower_node.tscn")
 
 @export var level: LevelData
@@ -29,6 +33,9 @@ var _edge_lines: Array[Line2D] = []   # 3 per edge: outline, stone, shine
 var _grow := 1.0          # how much of the newest path segment is drawn (animated)
 var _grow_tween: Tween
 var _intro_tween: Tween
+var _path_cat: Sprite2D
+var _cat_queue: Array[PackedVector2Array] = []
+var _cat_jump_time := 0.0
 
 @onready var _edge_layer: Node2D = $Edges
 @onready var _node_layer: Node2D = $Nodes
@@ -39,8 +46,68 @@ var _intro_tween: Tween
 
 
 func _ready() -> void:
+	_path_cat = Sprite2D.new()
+	_path_cat.hframes = 4
+	_path_cat.vframes = 4
+	_set_cat_pose(Vector2.ZERO, 0)
+	_path_cat.visible = false
+	add_child(_path_cat)
 	if level:
 		build()
+
+
+func _process(delta: float) -> void:
+	if _path_cat == null or _cat_queue.is_empty():
+		return
+	_cat_jump_time += delta
+	while _cat_jump_time >= CAT_JUMP_DURATION and not _cat_queue.is_empty():
+		var landed_path := _cat_queue[0]
+		_path_cat.position = landed_path[-1]
+		_cat_queue.pop_front()
+		_cat_jump_time -= CAT_JUMP_DURATION
+		if _cat_queue.is_empty():
+			_set_cat_pose(landed_path[-1] - landed_path[0], 0)
+			_path_cat.visible = not path_nodes.is_empty()
+	if _cat_queue.is_empty():
+		_cat_jump_time = 0.0
+		return
+
+	var progress := _cat_jump_time / CAT_JUMP_DURATION
+	var jump := _cat_queue[0]
+	var traveled := _polyline_prefix(jump, progress)
+	_path_cat.position = traveled[-1]
+	var frame := mini(int(progress * CAT_JUMP_FRAMES), CAT_JUMP_FRAMES - 1)
+	_set_cat_pose(jump[-1] - jump[0], frame)
+
+
+func _set_cat_pose(direction: Vector2, frame: int) -> void:
+	var upward := direction.y < 0.0
+	var sheet := CAT_UP_SHEET if upward else CAT_SHEET
+	if _path_cat.texture != sheet:
+		_path_cat.texture = sheet
+		_path_cat.scale = Vector2.ONE * (0.80 if upward else 0.63)
+	# The rear sheet's last row sits higher in its cells.
+	var ground_offset := (-105.0 if frame >= 12 else -142.5) if upward else -183.0
+	_path_cat.offset = Vector2(0, ground_offset)
+	# The original front pose faces left; the rear pose faces right.
+	_path_cat.flip_h = direction.x < 0.0 if upward else direction.x > 0.0
+	_path_cat.frame = frame
+
+
+func wait_for_cat() -> void:
+	while is_inside_tree() and not _cat_queue.is_empty():
+		await get_tree().process_frame
+
+
+func _sync_cat() -> void:
+	_cat_queue.clear()
+	_cat_jump_time = 0.0
+	if _path_cat == null:
+		return
+	_path_cat.visible = not path_nodes.is_empty()
+	_set_cat_pose(Vector2.ZERO, 0)
+	if _path_cat.visible:
+		_path_cat.position = level.nodes[end_node()]
 
 
 ## (Re)creates the level-specific edges and flower nodes from `level`.
@@ -95,6 +162,7 @@ func reset_path() -> void:
 	used.clear()
 	_dragging = false
 	input_enabled = true
+	_sync_cat()
 	_refresh()
 
 
@@ -109,12 +177,19 @@ func undo() -> bool:
 		return false
 	if path_edges.is_empty():
 		path_nodes = PackedInt32Array()
+		_sync_cat()
 	else:
-		used.erase(path_edges[path_edges.size() - 1])
+		var removed_edge := path_edges[-1]
+		# The queued route ends at the current node, even while the cat is in flight.
+		_cat_queue.append(level.edge_points_from(removed_edge, end_node()))
+		used.erase(removed_edge)
 		path_edges.remove_at(path_edges.size() - 1)
 		path_nodes.remove_at(path_nodes.size() - 1)
 		if path_edges.is_empty():
 			path_nodes = PackedInt32Array()
+		if _grow_tween:
+			_grow_tween.kill()
+		_grow = 1.0
 	_dragging = false
 	_refresh()
 	return true
@@ -175,12 +250,15 @@ func _next_solution_edge() -> Dictionary:
 
 func _start_at(node: int) -> void:
 	path_nodes = PackedInt32Array([node])
+	_sync_cat()
 	_pop_node(node)
 	_refresh()
 
 
 func _take_edge(ei: int) -> void:
-	var to := level.other_end(ei, end_node())
+	var from := end_node()
+	_cat_queue.append(level.edge_points_from(ei, from))
+	var to := level.other_end(ei, from)
 	used[ei] = true
 	path_edges.append(ei)
 	path_nodes.append(to)

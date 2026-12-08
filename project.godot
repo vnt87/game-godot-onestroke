@@ -5,9 +5,18 @@ config_version=5
 
 config/name="One Stroke Garden"
 config/description="Draw every path in one stroke. Vertical slice."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/splash_screen.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-boot_splash/bg_color=Color(0.56, 0.78, 0.42, 1)
+boot_splash/bg_color=Color(0.46, 0.047, 0.092, 1)
+boot_splash/image="res://assets/splash/boot_splash.png"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+Audio="*res://scripts/audio.gd"
 
 [display]
 

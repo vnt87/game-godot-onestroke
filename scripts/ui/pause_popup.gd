@@ -11,8 +11,10 @@ func _ready() -> void:
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	Audio.set_ducked(true)
 
 
 func close() -> void:
 	visible = false
 	get_tree().paused = false
+	Audio.set_ducked(false)

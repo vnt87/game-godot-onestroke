@@ -15,6 +15,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	button_down.connect(_squish.bind(0.9, 0.06))
+	button_down.connect(func() -> void: Audio.play_sfx("click"))
 	button_up.connect(_squish.bind(1.0, 0.18))
 
 

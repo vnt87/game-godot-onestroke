@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+:root {
+	--app-height: 100dvh;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: radial-gradient(circle at 50% 30%, #2a2244, #120e20);
+	color: white;
+	touch-action: none;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+/* Desktop: simulated phone frame */
+#canvas {
+	display: block;
+	position: static;
+	width: auto;
+	height: min(910px, calc(100vh - 32px));
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 32px);
+	aspect-ratio: 375 / 812;
+	background: #000;
+	border: 10px solid #202020;
+	border-radius: 28px;
+	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+	outline: none;
+	touch-action: none;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#desktop-build-info {
+	position: fixed;
+	top: 16px;
+	left: 16px;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
+	background: rgba(18, 14, 32, 0.7);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 9999px;
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	color: rgba(255, 255, 255, 0.75);
+	pointer-events: none;
+	user-select: none;
+}
+
+#desktop-build-info .info-sep {
+	opacity: 0.4;
+}
+
+/* Mobile overrides: strictly scoped to mobile devices */
+body.is-mobile {
+	background: #000 !important;
+}
+
+body.is-mobile #canvas {
+	position: absolute !important;
+	top: 0 !important;
+	bottom: 0 !important;
+	left: 0 !important;
+	right: 0 !important;
+	margin: auto !important;
+	width: min(100vw, calc(var(--app-height, 100dvh) * (375 / 812))) !important;
+	height: min(var(--app-height, 100dvh), calc(100vw * (812 / 375))) !important;
+	max-width: 100vw !important;
+	max-height: var(--app-height, 100dvh) !important;
+	aspect-ratio: 375 / 812 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+body.is-mobile #desktop-build-info {
+	display: none !important;
+}
+
+/* Mobile landscape rotation overlay */
+#rotate-notice {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100vw;
+	height: var(--app-height, 100dvh);
+	background: rgba(14, 10, 24, 0.97);
+	z-index: 99999;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 16px;
+	padding: 24px;
+	box-sizing: border-box;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	text-align: center;
+}
+
+.rotate-icon-wrapper {
+	width: 64px;
+	height: 64px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	animation: phoneRotateAnim 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+	color: #ffbe3b;
+}
+
+.rotate-icon-wrapper svg {
+	width: 52px;
+	height: 52px;
+}
+
+@keyframes phoneRotateAnim {
+	0%, 15% {
+		transform: rotate(0deg);
+	}
+	50%, 65% {
+		transform: rotate(-90deg);
+	}
+	100% {
+		transform: rotate(0deg);
+	}
+}
+
+.rotate-text {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0.01em;
+	color: #ffffff;
+	max-width: 260px;
+}
+
+body.is-mobile.is-landscape #rotate-notice {
+	display: flex !important;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: $GODOT_SPLASH_COLOR;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-info {
+	display: none;
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: calc(10% - 28px);
+	text-align: center;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 13px;
+	letter-spacing: 0.03em;
+	color: rgba(255, 255, 255, 0.7);
+	pointer-events: none;
+	user-select: none;
+}
+
+#status-info .info-sep {
+	opacity: 0.4;
+	margin: 0 4px;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<div id="desktop-build-info">
+			<span class="version-badge">v0.1.0</span>
+			<span class="info-sep">•</span>
+			<span class="date-badge">Deployed 2026-12-08</span>
+		</div>
+
+		<div id="rotate-notice">
+			<div class="rotate-icon-wrapper">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="6" y="2" width="12" height="20" rx="3" ry="3"></rect>
+					<line x1="11" y1="18" x2="13" y2="18"></line>
+				</svg>
+			</div>
+			<div class="rotate-text">Please rotate your phone to portrait</div>
+		</div>
+
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-info">
+				<span class="version-badge">v0.1.0</span>
+				<span class="info-sep">•</span>
+				<span class="date-badge">Deployed 2026-12-08</span>
+			</div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+(function initDeviceDetection() {
+	function updateDeviceState() {
+		const appHeight = window.innerHeight + 'px';
+		document.documentElement.style.setProperty('--app-height', appHeight);
+
+		const ua = navigator.userAgent || '';
+		const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+		const isIPadOS = /Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1);
+		const isMobile = isMobileUA || isIPadOS;
+
+		if (isMobile) {
+			document.body.classList.add('is-mobile');
+			const isLandscape = window.innerWidth > window.innerHeight;
+			if (isLandscape) {
+				document.body.classList.add('is-landscape');
+			} else {
+				document.body.classList.remove('is-landscape');
+			}
+		} else {
+			document.body.classList.remove('is-mobile', 'is-landscape');
+		}
+	}
+
+	updateDeviceState();
+	window.addEventListener('resize', updateDeviceState, { passive: true });
+	window.addEventListener('orientationchange', updateDeviceState, { passive: true });
+})();
+		</script>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusInfo = document.getElementById('status-info');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		if (statusInfo) {
+			statusInfo.style.display = mode === 'progress' ? 'block' : 'none';
+		}
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

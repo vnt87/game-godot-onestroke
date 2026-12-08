@@ -21,6 +21,7 @@ const STAR_OFF := preload("res://assets/art/star_off.png")
 @onready var top: Control = %Top
 @onready var win_popup: WinPopup = %WinPopup
 @onready var pause_popup: PausePopup = %PausePopup
+@onready var settings_popup: SettingsPopup = %SettingsPopup
 
 var _shown_stars := 3
 
@@ -29,7 +30,7 @@ func _ready() -> void:
 	%Undo.pressed.connect(func() -> void: undo_pressed.emit())
 	%Hint.pressed.connect(func() -> void: hint_pressed.emit())
 	%Restart.pressed.connect(func() -> void: restart_pressed.emit())
-	%Settings.pressed.connect(func() -> void: toast("Settings coming soon"))
+	%Settings.pressed.connect(settings_popup.open)
 	%Pause.pressed.connect(pause_popup.open)
 	win_popup.replay_pressed.connect(func() -> void: replay_pressed.emit())
 	win_popup.next_pressed.connect(func() -> void: next_pressed.emit())
@@ -77,6 +78,7 @@ func set_stars(n: int, animate: bool = true) -> void:
 
 
 func _lose_star(s: TextureRect) -> void:
+	Audio.play_sfx("star_lost")
 	var tw := create_tween()
 	tw.tween_property(s, "offset_transform_scale", Vector2.ONE * 1.35, 0.1)
 	for r in [0.35, -0.3, 0.2, -0.1]:
